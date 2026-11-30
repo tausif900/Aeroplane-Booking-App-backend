@@ -38,4 +38,14 @@ public class BookingController {
 		System.out.println(flightId);
 		return ResponseEntity.ok(bookingService.getRate(flightId));
 	}
+
+	@GetMapping("/get-booking/{bookingId}")
+	public ResponseEntity<BookingResponseDto> getBookingById(@PathVariable Integer bookingId) {
+		System.out.println("booking id received: " + bookingId);
+		BookingResponseDto bookingById = bookingService.getBookingById(bookingId);
+		if (bookingById == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.status(HttpStatus.OK).body(bookingById);
+	}
 }

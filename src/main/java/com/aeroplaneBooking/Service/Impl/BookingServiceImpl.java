@@ -3,6 +3,7 @@ package com.aeroplaneBooking.Service.Impl;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Optional;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -160,6 +161,18 @@ public class BookingServiceImpl implements BookingService {
 		response.setTotalAmount(amountInINR);
 
 		return response;
+	}
+
+	@Override
+	public BookingResponseDto getBookingById(Integer bookingId) {
+		System.out.println("Enter in booking service");
+		Optional<BookingEntity> booking = bookingRepository.findById(bookingId);
+		if (booking.isEmpty()) {
+			return null;
+		}
+		BookingEntity bookingEntity = booking.get();
+		BookingResponseDto responseDto = modelMapper.map(bookingEntity, BookingResponseDto.class);
+		return responseDto;
 	}
 
 }

@@ -10,4 +10,6 @@ public interface BookingService {
 
 	GetRateDto getRate(String flightId);
 
+	BookingResponseDto getBookingById(Integer bookingId);
+
 }
