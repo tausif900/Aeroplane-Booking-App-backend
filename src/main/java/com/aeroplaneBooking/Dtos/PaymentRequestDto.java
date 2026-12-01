@@ -10,4 +10,10 @@ import lombok.NoArgsConstructor;
 public class PaymentRequestDto {
 
 	private Integer bookingId;
+
+	private String razorpayPaymentId;
+
+	private String razorpayOrderId;
+
+	private String razorpaySignature;
 }
