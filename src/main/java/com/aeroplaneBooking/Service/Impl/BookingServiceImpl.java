@@ -2,12 +2,17 @@ package com.aeroplaneBooking.Service.Impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -49,6 +54,10 @@ public class BookingServiceImpl implements BookingService {
 	@Autowired
 	@Qualifier("exchangeRateRestClient")
 	private RestClient exchangeRateRestClient;
+
+	@Autowired
+	@Qualifier("restClient")
+	private RestClient restClient;
 
 	@Override
 	public BookingResponseDto createBooking(Integer userId, BookingRequestDto request) {
@@ -173,6 +182,97 @@ public class BookingServiceImpl implements BookingService {
 		BookingEntity bookingEntity = booking.get();
 		BookingResponseDto responseDto = modelMapper.map(bookingEntity, BookingResponseDto.class);
 		return responseDto;
+	}
+
+	@Override
+	public String confirmFlightBooking(Integer userId, Integer bookingId) {
+
+//		Fetching booking entity from Database
+		BookingEntity bookingEntity = bookingRepository.findById(bookingId)
+				.orElseThrow(() -> new RuntimeException("Booking not Found"));
+
+//		Checking User is valid or not
+		boolean isValidUser = bookingEntity.getUser().getUserId().equals(userId);
+
+		if (!isValidUser) {
+			throw new RuntimeException("Unauthorised Access");
+		}
+
+//		if any one condition gets true , it will throw an error 
+		if (!bookingEntity.getPaymentStatus().equals(PaymentStatus.SUCCESS)
+				|| !bookingEntity.getBookingStatus().equals(BookingStatus.PENDING)) {
+			throw new RuntimeException("Booking confirmation rejected: Invalid payment or booking status.");
+		}
+
+//		fetch flight by flightId
+		String flightById = flightServie.getFlightById(bookingEntity.getFlightId());
+
+//		converting String into Java Object
+		ObjectMapper objectMapper = new ObjectMapper();
+		JsonNode root = objectMapper.readTree(flightById);
+		JsonNode flightData = root.get("data");
+		JsonNode passengersArray = flightData.get("passengers");
+
+		List<String> duffelPassengerIds = new ArrayList<String>();
+
+		for (JsonNode passenger : passengersArray) {
+			String passengerId = passenger.get("id").asString();
+			JsonNode passengerType = passenger.get("type");
+
+			duffelPassengerIds.add(passengerId);
+		}
+
+		List<PassengerEntity> passengers = bookingEntity.getPassenger();
+
+		if (passengers.size() != duffelPassengerIds.size()) {
+			throw new RuntimeException("Passenger count mismatch");
+		}
+
+		List<Map<String, Object>> duffelPassenger = new ArrayList<>();
+
+		for (int i = 0; i < passengers.size(); i++) {
+			PassengerEntity passengerEntity = passengers.get(i);
+			String duffelPassengerId = duffelPassengerIds.get(i);
+
+			Map<String, Object> duffelPasng = new HashMap<>();
+			duffelPasng.put("id", duffelPassengerId);
+			duffelPasng.put("given_name", passengerEntity.getFirstName());
+			duffelPasng.put("family_name", passengerEntity.getLastName());
+			duffelPasng.put("born_on", passengerEntity.getDateOfBirth().toString());
+			duffelPasng.put("gender", passengerEntity.getGender());
+			duffelPasng.put("email", passengerEntity.getBooking().getEmail());
+			duffelPasng.put("phone_number", passengerEntity.getBooking().getPhoneNumber());
+
+			duffelPassenger.add(duffelPasng);
+		}
+
+		Map<String, Object> orderData = new HashMap<>();
+
+		orderData.put("selected_offers", List.of(bookingEntity.getFlightId()));
+		orderData.put("passengers", duffelPassenger);
+
+		Map<String, Object> requestBody = new HashMap<>();
+		requestBody.put("data", orderData);
+
+		String totalAmount = flightData.get("total_amount").asString();
+		String totalCurrency = flightData.get("total_currency").asString();
+
+		Map<String, Object> payment = new HashMap<>();
+
+		payment.put("type", "balance");
+		payment.put("amount", totalAmount);
+		payment.put("currency", totalCurrency);
+
+		List<Map<String, Object>> payments = new ArrayList<>();
+		payments.add(payment);
+
+		orderData.put("payments", payments);
+		orderData.put("type", "instant");
+
+		String response = restClient.post().uri("/air/orders").contentType(MediaType.APPLICATION_JSON).body(requestBody)
+				.retrieve().body(String.class);
+
+		return response;
 	}
 
 }

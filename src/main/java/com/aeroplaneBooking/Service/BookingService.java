@@ -12,4 +12,6 @@ public interface BookingService {
 
 	BookingResponseDto getBookingById(Integer bookingId);
 
+	String confirmFlightBooking(Integer userId, Integer bookingId);
+
 }
