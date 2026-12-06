@@ -48,4 +48,11 @@ public class BookingController {
 		}
 		return ResponseEntity.status(HttpStatus.OK).body(bookingById);
 	}
+
+	@PostMapping("/confirm-flight-booking/{bookingId}")
+	public ResponseEntity<BookingResponseDto> confirmFlightBooking(@AuthenticationPrincipal UserEntity user,
+			@PathVariable Integer bookingId) {
+		BookingResponseDto confirmFlightBooking = bookingService.confirmFlightBooking(user.getUserId(), bookingId);
+		return ResponseEntity.status(HttpStatus.OK).body(confirmFlightBooking);
+	}
 }

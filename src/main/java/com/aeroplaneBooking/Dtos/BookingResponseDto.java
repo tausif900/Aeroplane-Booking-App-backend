@@ -37,6 +37,10 @@ public class BookingResponseDto {
 	private BigDecimal baseAmount;
 
 	private BigDecimal taxAmount;
+	
+	private String duffelOrderId;
+
+	private String bookingReference;
 
 	private BookingStatus bookingStatus;
 

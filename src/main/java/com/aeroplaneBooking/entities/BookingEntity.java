@@ -46,6 +46,10 @@ public class BookingEntity {
 	private BigDecimal totalAmount;
 
 	private String currency;
+	
+	private String duffelOrderId;
+
+	private String bookingReference;
 
 	@Enumerated(EnumType.STRING)
 	private BookingStatus bookingStatus;

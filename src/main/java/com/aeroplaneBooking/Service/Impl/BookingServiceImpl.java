@@ -185,7 +185,7 @@ public class BookingServiceImpl implements BookingService {
 	}
 
 	@Override
-	public String confirmFlightBooking(Integer userId, Integer bookingId) {
+	public BookingResponseDto confirmFlightBooking(Integer userId, Integer bookingId) {
 
 //		Fetching booking entity from Database
 		BookingEntity bookingEntity = bookingRepository.findById(bookingId)
@@ -272,7 +272,18 @@ public class BookingServiceImpl implements BookingService {
 		String response = restClient.post().uri("/air/orders").contentType(MediaType.APPLICATION_JSON).body(requestBody)
 				.retrieve().body(String.class);
 
-		return response;
+		String duffelOrderId = objectMapper.readTree(response).get("data").get("id").asString();
+		String bookingReference = objectMapper.readTree(response).get("data").get("booking_reference").asString();
+
+		bookingEntity.setDuffelOrderId(duffelOrderId);
+		bookingEntity.setBookingReference(bookingReference);
+		bookingEntity.setBookingStatus(BookingStatus.CONFIRMED);
+
+		bookingRepository.save(bookingEntity);
+
+		BookingResponseDto responseDto = modelMapper.map(bookingEntity, BookingResponseDto.class);
+
+		return responseDto;
 	}
 
 }
