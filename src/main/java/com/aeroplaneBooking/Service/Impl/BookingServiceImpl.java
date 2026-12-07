@@ -110,6 +110,11 @@ public class BookingServiceImpl implements BookingService {
 			p.setFirstName(passengerDto.getFirstName());
 			p.setLastName(passengerDto.getLastName());
 			p.setGender(passengerDto.getGender());
+			if ("male".equals(passengerDto.getGender())) {
+				p.setTitle("mr");
+			} else if ("female".equals(passengerDto.getGender())) {
+				p.setTitle("mrs");
+			}
 			p.setDateOfBirth(passengerDto.getDateOfBirth());
 			p.setPassportNumber(passengerDto.getPassportNumber());
 			p.setPassportExpiryDate(passengerDto.getPassportExpiryDate());
@@ -242,7 +247,7 @@ public class BookingServiceImpl implements BookingService {
 			duffelPasng.put("gender", passengerEntity.getGender());
 			duffelPasng.put("email", passengerEntity.getBooking().getEmail());
 			duffelPasng.put("phone_number", passengerEntity.getBooking().getPhoneNumber());
-
+			duffelPasng.put("title", passengerEntity.getTitle());
 			duffelPassenger.add(duffelPasng);
 		}
 

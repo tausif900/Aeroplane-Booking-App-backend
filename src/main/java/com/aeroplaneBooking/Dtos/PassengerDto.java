@@ -28,6 +28,8 @@ public class PassengerDto {
 	@NotBlank(message = "Flight Id cann't be blank")
 	private LocalDate dateOfBirth;
 
+	private String title;
+
 	@NotNull
 	@NotBlank(message = "gender cann't be blank")
 	private String gender;

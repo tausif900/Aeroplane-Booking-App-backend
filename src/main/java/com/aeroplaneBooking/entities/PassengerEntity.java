@@ -28,6 +28,8 @@ public class PassengerEntity {
 	
 	private String lastName;
 	
+	private String title;
+	
 	private LocalDate dateOfBirth;
 	
 	private String gender;
