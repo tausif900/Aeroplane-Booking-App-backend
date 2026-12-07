@@ -244,10 +244,14 @@ public class BookingServiceImpl implements BookingService {
 			duffelPasng.put("given_name", passengerEntity.getFirstName());
 			duffelPasng.put("family_name", passengerEntity.getLastName());
 			duffelPasng.put("born_on", passengerEntity.getDateOfBirth().toString());
-			duffelPasng.put("gender", passengerEntity.getGender());
 			duffelPasng.put("email", passengerEntity.getBooking().getEmail());
-			duffelPasng.put("phone_number", passengerEntity.getBooking().getPhoneNumber());
+			duffelPasng.put("phone_number", "+91" + passengerEntity.getBooking().getPhoneNumber());
 			duffelPasng.put("title", passengerEntity.getTitle());
+			if ("mr".equals(passengerEntity.getTitle())) {
+				duffelPasng.put("gender", "m");
+			} else if ("mrs".equals(passengerEntity.getTitle())) {
+				duffelPasng.put("gender", "f");
+			}
 			duffelPassenger.add(duffelPasng);
 		}
 
