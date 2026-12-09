@@ -1,5 +1,7 @@
 package com.aeroplaneBooking.Controllers;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -55,4 +57,11 @@ public class BookingController {
 		BookingResponseDto confirmFlightBooking = bookingService.confirmFlightBooking(user.getUserId(), bookingId);
 		return ResponseEntity.status(HttpStatus.OK).body(confirmFlightBooking);
 	}
+
+	@GetMapping("/all-bookings")
+	public ResponseEntity<List<BookingResponseDto>> getAllMyBookings(@AuthenticationPrincipal UserEntity user) {
+		List<BookingResponseDto> allMyBookings = bookingService.getAllMyBookings(user.getUserId());
+		return ResponseEntity.status(HttpStatus.OK).body(allMyBookings);
+	}
+
 }
