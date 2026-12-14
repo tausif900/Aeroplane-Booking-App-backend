@@ -19,7 +19,6 @@ import com.aeroplaneBooking.Dtos.GetRateDto;
 import com.aeroplaneBooking.Service.BookingService;
 import com.aeroplaneBooking.entities.UserEntity;
 
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/bookings")

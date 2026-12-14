@@ -297,7 +297,8 @@ public class BookingServiceImpl implements BookingService {
 
 	@Override
 	public List<BookingResponseDto> getAllMyBookings(Integer userId) {
-		List<BookingEntity> listOfMyBookings = bookingRepository.findByUserUserId(userId);
+		List<BookingEntity> listOfMyBookings = bookingRepository.findByUserUserIdAndBookingStatusAndPaymentStatus(
+				userId, BookingStatus.CONFIRMED, PaymentStatus.SUCCESS);
 		List<BookingResponseDto> responseDto = listOfMyBookings.stream()
 				.map((b) -> modelMapper.map(b, BookingResponseDto.class)).toList();
 		return responseDto;
