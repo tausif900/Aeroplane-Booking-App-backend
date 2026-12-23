@@ -68,6 +68,13 @@ public class BookingServiceImpl implements BookingService {
 		BigDecimal amountInINR = null;
 		BigDecimal baseAmt = null;
 		BigDecimal taxAmt = null;
+		String originCity = null;
+		String originCode = null;
+		String originCountry = null;
+		String destinationCity = null;
+		String destinationCode = null;
+		String destinationCountry = null;
+		String departingDate = null;
 
 		try {
 			JsonNode root = objectMapper.readTree(flight);
@@ -75,6 +82,13 @@ public class BookingServiceImpl implements BookingService {
 			String totalAmount = data.path("total_amount").stringValue();
 			String baseAmount = data.path("base_amount").stringValue();
 			String taxAmount = data.path("tax_amount").stringValue();
+			originCity = data.get("slices").get(0).get("origin").get("city_name").stringValue();
+			originCode = data.get("slices").get(0).get("origin").get("iata_city_code").stringValue();
+			originCountry = data.get("slices").get(0).get("origin").get("iata_country_code").stringValue();
+			destinationCity = data.get("slices").get(0).get("destination").get("city_name").stringValue();
+			destinationCode = data.get("slices").get(0).get("destination").get("iata_country_code").stringValue();
+			destinationCountry = data.get("slices").get(0).get("origin").get("iata_country_code").stringValue();
+			departingDate = data.get("slices").get(0).get("segments").get(0).get("departing_at").stringValue();
 			String totalCurrency = data.path("total_currency").stringValue();
 			String exchangeRateResponse = exchangeRateRestClient.get()
 					.uri("/v1/latest?base={base}&symbols=INR", totalCurrency).retrieve().body(String.class);
@@ -103,6 +117,12 @@ public class BookingServiceImpl implements BookingService {
 		booking.setTotalAmount(amountInINR);
 		booking.setCurrency("INR");
 		booking.setUser(user);
+		booking.setOriginCity(originCity);
+		booking.setOriginCode(originCode);
+		booking.setOriginCountry(originCountry);
+		booking.setDestinationCity(destinationCity);
+		booking.setDestinationCode(destinationCode);
+		booking.setDestinationCountry(destinationCountry);
 		List<PassengerDto> passenger = request.getPassenger();
 
 		for (PassengerDto passengerDto : passenger) {

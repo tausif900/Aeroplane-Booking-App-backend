@@ -1,6 +1,7 @@
 package com.aeroplaneBooking.entities;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,6 +51,20 @@ public class BookingEntity {
 	private String duffelOrderId;
 
 	private String bookingReference;
+	
+	private String originCity;
+
+	private String originCode;
+
+	private String originCountry;
+
+	private String destinationCity;
+
+	private String destinationCode;
+
+	private String destinationCountry;
+
+	private String departureDate;
 
 	@Enumerated(EnumType.STRING)
 	private BookingStatus bookingStatus;
