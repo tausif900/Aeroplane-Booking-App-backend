@@ -86,8 +86,8 @@ public class BookingServiceImpl implements BookingService {
 			originCode = data.get("slices").get(0).get("origin").get("iata_city_code").stringValue();
 			originCountry = data.get("slices").get(0).get("origin").get("iata_country_code").stringValue();
 			destinationCity = data.get("slices").get(0).get("destination").get("city_name").stringValue();
-			destinationCode = data.get("slices").get(0).get("destination").get("iata_country_code").stringValue();
-			destinationCountry = data.get("slices").get(0).get("origin").get("iata_country_code").stringValue();
+			destinationCode = data.get("slices").get(0).get("destination").get("iata_city_code").stringValue();
+			destinationCountry = data.get("slices").get(0).get("destination").get("iata_country_code").stringValue();
 			departingDate = data.get("slices").get(0).get("segments").get(0).get("departing_at").stringValue();
 			String totalCurrency = data.path("total_currency").stringValue();
 			String exchangeRateResponse = exchangeRateRestClient.get()
@@ -123,6 +123,7 @@ public class BookingServiceImpl implements BookingService {
 		booking.setDestinationCity(destinationCity);
 		booking.setDestinationCode(destinationCode);
 		booking.setDestinationCountry(destinationCountry);
+		booking.setDepartureDate(departingDate);
 		List<PassengerDto> passenger = request.getPassenger();
 
 		for (PassengerDto passengerDto : passenger) {
