@@ -53,5 +53,9 @@ public class UserEntity implements UserDetails {
 		// TODO Auto-generated method stub
 		return email;
 	}
+	
+	public String getName() {
+		return userName;
+	}
 
 }

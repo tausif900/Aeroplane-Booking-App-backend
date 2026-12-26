@@ -152,6 +152,7 @@ public class BookingServiceImpl implements BookingService {
 		responseDto.setCurrency(savedBooking.getCurrency());
 		responseDto.setBaseAmount(baseAmt);
 		responseDto.setTaxAmount(taxAmt);
+		responseDto.setUserName(user.getName());
 
 		return responseDto;
 	}

@@ -19,6 +19,8 @@ public class BookingResponseDto {
 	private Integer bookingId;
 
 	private Integer userId;
+	
+	private String userName;
 
 	private List<PassengerEntity> passenger;
 
